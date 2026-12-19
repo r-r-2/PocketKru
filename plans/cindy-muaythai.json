@@ -1,0 +1,28 @@
+{
+  "id": "cindy-muaythai",
+  "version": 1,
+  "name": "Cindy + Muay Thai",
+  "exercises": [
+    { "id": "walk",         "name": "Easy walk",     "category": "mobility", "unit": "seconds", "icon": "walk" },
+    { "id": "backpack_row", "name": "Backpack rows", "category": "pull",     "unit": "reps",    "icon": "row", "equipment": "backpack" },
+    { "id": "pushup",       "name": "Push-ups",      "category": "push",     "unit": "reps",    "icon": "push" },
+    { "id": "squat",        "name": "Squats",        "category": "legs",     "unit": "reps",    "icon": "squat" },
+    { "id": "shadowbox",    "name": "Shadowboxing",  "category": "skill",    "unit": "seconds", "icon": "box" }
+  ],
+  "sections": [
+    { "name": "Warm up", "kind": "warmup", "rounds": 1, "work_s": 300, "rest_s": 0,
+      "cue": "Easy pace. Get loose.",
+      "targets": [ { "exercise": "walk", "seconds": 300 } ] },
+    { "name": "Cindy", "kind": "emom", "rounds": 10, "work_s": 60, "rest_s": 0,
+      "cue": "Finish the reps, rest the rest of the minute.",
+      "targets": [ { "exercise": "backpack_row", "reps": 8 },
+                   { "exercise": "pushup", "reps": 10 },
+                   { "exercise": "squat", "reps": 15 } ] },
+    { "name": "Shadowboxing", "kind": "intervals", "rounds": 3, "work_s": 150, "rest_s": 60,
+      "cue": "Jab, cross, keep your guard up.",
+      "targets": [ { "exercise": "shadowbox", "seconds": 150 } ] },
+    { "name": "Cool down", "kind": "cooldown", "rounds": 1, "work_s": 300, "rest_s": 0,
+      "cue": "Walk. Slow breathing.",
+      "targets": [ { "exercise": "walk", "seconds": 300 } ] }
+  ]
+}
