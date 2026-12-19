@@ -54,9 +54,9 @@ plain TypeScript and template strings, bundled by Vite.
 | Work, Cindy | orange `#F07030` | Round done | push-ups |
 | Work, shadowboxing | orange | Round done | jabs |
 | Rest | blue `#4A93D0` | I am ready | breathing arms |
-| Cool down | purple `#9479C0` | Pause | walking |
+| Cool down | lilac `#BBAAE0` | Pause | walking |
 | Paused | grey `#C9CFD6` | Resume + skip list | waiting, foot tap |
-| Done | green `#5BBA47` | Save workout | cheering, sparkles |
+| Done | green `#8BD16A` | Save workout | cheering, sparkles |
 
 Every workout screen, top to bottom: session bar (4 segments, "8:22 of 29:30"), phase word +
 round count, round dots for the current section, big timer (same position on every screen),
@@ -106,7 +106,8 @@ Views do all the derived work: `v_sessions` (local time, planned/active/paused s
 
 ## CI/CD
 
-- `ci.yml` on PRs and `main`: secret scan (gitleaks), typecheck, unit, schema, build, e2e.
+- `ci.yml` on pushes to `main` (and PRs): secret scan (gitleaks), `npm audit`, typecheck, unit, schema, build, e2e.
+- `codeql.yml` on pushes to `main` and weekly: CodeQL security scan of the TypeScript and the workflows.
   PRs from this repo also get a preview version (`wrangler versions upload`) with the link commented.
 - `deploy.yml` after CI succeeds on `main`: `wrangler d1 migrations apply --remote`, then `wrangler deploy`.
 - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (set by `scripts/one-time/01-github-secrets.sh`).

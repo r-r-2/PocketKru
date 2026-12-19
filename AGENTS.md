@@ -24,6 +24,8 @@ npx playwright install chromium && npm run e2e   # end-to-end, phone-sized, agai
 ```
 
 Run `npm run check` and `npm run e2e` before saying work is done. CI runs the same.
+CI also runs `npm audit --audit-level=high` and a gitleaks secret scan; CodeQL scans every push
+to `main` (results in the Security tab). Fix findings rather than silencing them.
 
 ## Map
 
@@ -69,7 +71,7 @@ Run `npm run check` and `npm run e2e` before saying work is done. CI runs the sa
 - Leaving the app pauses the workout (`left_app`). Don't change this without the owner's say.
 - Copy is plain, active and short ("Round done", "Skip to Shadowboxing"). Sentence case.
 - Respect `prefers-reduced-motion`. Keep tap targets at least 44px.
-- Design reference: phase colours warm-up amber, work orange, rest blue, cool-down purple,
+- Design reference: phase colours warm-up amber, work orange, rest blue, cool-down lilac,
   paused grey, done green; navy text on flat colour cards; Jost type. See `docs/ARCHITECTURE.md`.
 
 **Open source hygiene**
