@@ -1,0 +1,3 @@
+# Secret scanning for an open-source repo: default rules, plus nothing allowlisted.
+[extend]
+useDefault = true

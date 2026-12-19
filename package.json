@@ -1,0 +1,28 @@
+{
+  "name": "pocketkru",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PocketKru: a workout timer with a stick-figure kru in your pocket.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && wrangler dev",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.worker.json",
+    "test": "vitest run",
+    "test:schema": "python3 tests/schema/test_schema.py",
+    "db:migrate:local": "wrangler d1 migrations apply pocketkru --local",
+    "db:migrate:remote": "wrangler d1 migrations apply pocketkru --remote",
+    "e2e": "playwright test",
+    "check": "npm run typecheck && npm test && npm run test:schema && npm run build",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "@playwright/test": "1.63.0",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0",
+    "vitest": "^2.1.8",
+    "wrangler": "^4.0.0"
+  }
+}
