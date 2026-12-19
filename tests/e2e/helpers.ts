@@ -7,7 +7,7 @@ export async function openApp(page: Page) {
   // fonts come from Google; not needed for the tests
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await page.clock.install({ time: START_TIME });
-  await page.goto('/');
+  await page.goto('/app/');
   await expect(page.getByTestId('screen-ready')).toBeVisible();
 }
 

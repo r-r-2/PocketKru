@@ -11,7 +11,8 @@ Phone (installed web app, works offline)
                                                ├─ static assets from dist/ (Workers Assets)
                                                ├─ /api/* JSON API
                                                └─ D1 database "pocketkru"
-                                             Cloudflare Access in front: only the owner can sign in
+                                             Cloudflare Access on /app and /api: only the owner
+  Landing page (/), public ──── POST /interest ─►  same Worker, D1 table `interest`
 ```
 
 One Worker, one deploy, one config file (`wrangler.jsonc`). No framework on the frontend:
@@ -31,6 +32,17 @@ plain TypeScript and template strings, bundled by Vite.
   "Round done" ends the round and starts the rest.
 - Pausing shifts `phaseStart` forward on resume, so paused time is never counted.
 - Every action appends an `events` entry (audit trail) and updates `rounds`/`pauses`.
+
+## Pages
+
+| Path | Access | What |
+|---|---|---|
+| `/` | public | landing page (`index.html`, `src/landing/`), interest form opens on "I'd use this" |
+| `/interest` | public | form endpoint, writes to `interest` |
+| `/app/` | Cloudflare Access | the timer app (`app/index.html`, `src/app/`), installable, offline |
+| `/api/*` | Cloudflare Access | workout API |
+
+Vite builds both pages (`vite.config.ts` inputs). The service worker is scoped to `/app/`.
 
 ## App behaviour
 
@@ -71,6 +83,7 @@ Navy `#13233A` text and frame, Jost font. Mockups: the PocketKru design canvas (
 | GET | `/api/plans` | plans bundled with this deploy |
 | POST | `/api/sessions` | upsert one workout with its rounds, pauses, events (one `batch`) |
 | GET | `/api/summary?plan_id=&month=YYYY-MM` | last session, a suggestion, days trained this month |
+| POST | `/interest` | **public**: one answer from the landing page form (honeypot, 5 per visitor per day) |
 
 `POST /api/sessions` also writes the plan's rows (`plans`, `plan_versions`, `plan_sections`,
 `plan_targets`, `exercises`) on first use, with `ON CONFLICT DO NOTHING`.
@@ -90,6 +103,7 @@ One fact per row. See `migrations/0001_init.sql` for full comments.
 | `rep_logs` | reps actually counted (only when the counter is used) |
 | `pauses` | one pause, `tap` or `left_app` |
 | `events` | audit trail of every action |
+| `interest` | one answer from the landing page form (email, pay model, price); `v_interest_summary` |
 
 Views do all the derived work: `v_sessions` (local time, planned/active/paused seconds),
 `v_rounds`, `v_exercise_rounds` (counted or estimated reps), `v_session_summary`,

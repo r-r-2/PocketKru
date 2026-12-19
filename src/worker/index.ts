@@ -4,12 +4,14 @@
 //   GET  /api/plans                        the plans bundled with this deploy
 //   POST /api/sessions                     save or update one workout (safe to resend)
 //   GET  /api/summary?plan_id=&month=      last time, a suggestion for today, days trained this month
+//   POST /interest                         public: one answer from the landing page form
 //
-// Access control is Cloudflare Access in front of the whole Worker (see scripts/one-time).
+// Cloudflare Access protects /app and /api. The landing page (/) and /interest are public.
 
 import { PLANS, findPlan } from '../shared/plans';
 import type { Plan } from '../shared/plan';
 import { validatePayload, type SessionPayload } from '../shared/session';
+import { validateInterest, type InterestPayload } from '../shared/interest';
 
 export interface Env {
   DB: D1Database;
@@ -25,6 +27,13 @@ const json = (data: unknown, status = 200) =>
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === '/interest') {
+      if (request.method !== 'POST') return json({ error: 'Not found' }, 404);
+      try { return await saveInterest(request, env); } catch (err) {
+        console.error(err);
+        return json({ error: 'Could not save that. Please try again in a minute.' }, 500);
+      }
+    }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
       if (url.pathname === '/api/health' && request.method === 'GET') {
@@ -175,4 +184,49 @@ export function suggestion(feel: string | null, sections: SectionResult[]): stri
   if (allFull) return feel === 'easy' || feel === 'good' ? 'Ready for a harder plan' : 'Match it again today';
   const weakest = sections.reduce((a, b) => (b.total - b.full > a.total - a.full ? b : a));
   return `Aim for ${Math.min(weakest.total, weakest.full + 1)} of ${weakest.total} full in ${weakest.name}`;
+}
+
+// ------------------------------------------------------------------ interest form
+
+const MAX_PER_DAY = 5; // answers per visitor per day
+
+async function sha256(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function saveInterest(request: Request, env: Env): Promise<Response> {
+  const type = request.headers.get('content-type') ?? '';
+  if (!type.includes('application/json')) return json({ error: 'Send JSON.' }, 415);
+  const raw = await request.text();
+  if (raw.length > 5000) return json({ error: 'That is too long.' }, 413);
+  let body: InterestPayload;
+  try { body = JSON.parse(raw); } catch { return json({ error: 'Body is not valid JSON.' }, 400); }
+
+  // honeypot filled in: pretend it worked, store nothing
+  if (typeof body.website === 'string' && body.website.trim() !== '') return json({ ok: true });
+
+  const problems = validateInterest(body);
+  if (problems.length) return json({ error: problems[0], problems }, 400);
+
+  const now = Date.now();
+  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+  const day = new Date(now).toISOString().slice(0, 10);
+  const clientKey = await sha256(`${ip}|${day}`);
+  const recent = await env.DB.prepare(
+    'SELECT COUNT(*) AS n FROM interest WHERE client_key = ?1 AND created_at > ?2',
+  ).bind(clientKey, now - 24 * 3600 * 1000).first<{ n: number }>();
+  if ((recent?.n ?? 0) >= MAX_PER_DAY) return json({ error: 'Thanks, we already have your answers for today.' }, 429);
+
+  const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? null;
+  await env.DB.prepare(
+    `INSERT INTO interest (id, created_at, would_use, pay_model, price_usd, price_other, worth_it, email, country, client_key)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`,
+  ).bind(
+    crypto.randomUUID(), now, body.would_use, body.pay_model,
+    body.pay_model === 'free' ? null : body.price_usd,
+    body.pay_model === 'free' ? null : (body.price_other?.trim() || null),
+    body.worth_it?.trim() || null, body.email.trim().toLowerCase(), country, clientKey,
+  ).run();
+  return json({ ok: true });
 }

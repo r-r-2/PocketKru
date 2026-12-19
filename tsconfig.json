@@ -13,5 +13,5 @@
     "isolatedModules": true,
     "types": ["vite/client"]
   },
-  "include": ["src/app", "src/shared", "tests/unit", "tests/e2e", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src/app", "src/landing", "src/shared", "tests/unit", "tests/e2e", "vite.config.ts", "playwright.config.ts"]
 }

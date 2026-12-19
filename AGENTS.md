@@ -35,8 +35,10 @@ to `main` (results in the Security tab). Fix findings rather than silencing them
 | `src/shared/plan.ts` | Plan types and `validatePlan` (returns readable error strings). |
 | `src/shared/plans.ts` | The list of bundled plans. New plan files must be imported here. |
 | `src/shared/session.ts` | Payload sent to the API, and `validatePayload`. Shared by app and Worker. |
-| `src/app/` | The web app: `main.ts` (screens and taps), `figures.ts` (stick figures, icons), `device.ts` (wake lock, sound), `store.ts` (local save, outbox, sync), `styles.css`. |
-| `src/worker/index.ts` | Worker: serves `dist/` and `/api/*`. |
+| `index.html`, `src/landing/` | Public landing page and the interest form. |
+| `app/index.html`, `src/app/` | The timer app (served at `/app/`): `main.ts` (screens and taps), `figures.ts` (stick figures, icons), `device.ts` (wake lock, sound), `store.ts` (local save, outbox, sync), `styles.css`. |
+| `src/worker/index.ts` | Worker: serves `dist/`, `/api/*` and the public `POST /interest`. |
+| `src/shared/interest.ts` | Interest form shape and validation. |
 | `plans/*.json` | Workout plans. |
 | `migrations/NNNN_*.sql` | D1 schema, applied in order by Wrangler. |
 | `tests/unit`, `tests/schema`, `tests/e2e` | Tests by level. |
@@ -65,6 +67,10 @@ to `main` (results in the Security tab). Fix findings rather than silencing them
 **Plans**
 - A plan change bumps `version`. Never change an existing version's meaning: old sessions point at it.
 - `npm test` validates every plan; fix the reported line rather than loosening the validator.
+
+**Access**
+- `/` and `/interest` are public; `/app` and `/api` are behind Cloudflare Access. Never put
+  workout data or anything private on a public path.
 
 **App**
 - Save to the phone first (`store.ts`), sync after. A failed sync must never lose a workout.

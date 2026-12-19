@@ -160,44 +160,6 @@ button:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
 .row-label b { font-size: 21px; font-weight: 600; }
 .row-label span { font-size: 16px; }
 
-/* ---------------------------------------------------------------- stick figure motion */
-.sw { transform-origin: 31px 28px; animation: pk-sway 2.4s ease-in-out infinite; }
-.ax-on { animation: pk-on 1s step-end infinite; }
-.ax-off { animation: pk-off 1s step-end infinite; }
-.pu-on { animation: pk-on 1.4s step-end infinite; }
-.pu-off { animation: pk-off 1.4s step-end infinite; }
-.wk-on { animation: pk-on 1.2s step-end infinite; }
-.wk-off { animation: pk-off 1.2s step-end infinite; }
-.br-l { transform-origin: 30px 25px; animation: pk-arm-l 5s ease-in-out infinite; }
-.br-r { transform-origin: 30px 25px; animation: pk-arm-r 5s ease-in-out infinite; }
-.br-b { animation: pk-lift 5s ease-in-out infinite; }
-.br-w { animation: pk-breath 5s ease-in-out infinite; }
-.tap { transform-origin: 35px 66px; animation: pk-tap 0.8s ease-in-out infinite; }
-.dot1, .dot2, .dot3 { opacity: 0; animation: pk-dots 2.4s infinite; }
-.dot2 { animation-delay: 0.4s; }
-.dot3 { animation-delay: 0.8s; }
-.hop { animation: pk-hop 1.4s ease-in-out infinite; }
-.spark { animation: pk-twinkle 1.6s ease-in-out infinite; }
-.spark.s2 { animation-delay: 0.5s; }
-.spark.s3 { animation-delay: 1s; }
-.figure svg * { transform-box: view-box; }
-
-@keyframes pk-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(7deg); } }
-@keyframes pk-on { 0% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes pk-off { 0% { opacity: 0; } 50% { opacity: 1; } }
-@keyframes pk-arm-l { 0%, 100% { transform: rotate(0); } 40%, 50% { transform: rotate(55deg); } }
-@keyframes pk-arm-r { 0%, 100% { transform: rotate(0); } 40%, 50% { transform: rotate(-55deg); } }
-@keyframes pk-lift { 0%, 100% { transform: translateY(0); } 40%, 50% { transform: translateY(-2px); } }
-@keyframes pk-breath { 0%, 30%, 100% { opacity: 0.15; } 45%, 60% { opacity: 1; } }
-@keyframes pk-tap { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-18deg); } }
-@keyframes pk-dots { 0%, 15% { opacity: 0; } 25%, 80% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes pk-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes pk-twinkle { 0%, 100% { transform: scale(0.4) rotate(0); opacity: 0.3; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .figure svg *, .figure svg { animation: none !important; }
-}
-
 @media (max-height: 740px) {
   .timer { font-size: 128px; }
   .exercise .n { font-size: 28px; }
