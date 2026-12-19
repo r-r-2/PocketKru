@@ -2,6 +2,7 @@
 // until the server confirms it has them.
 import type { State } from '../shared/engine';
 import type { SessionPayload } from '../shared/session';
+import type { HistoryMonth, SessionDetail } from '../shared/history';
 
 // The public demo keeps everything in memory only: nothing is written to the visitor's browser,
 // so there is nothing to consent to and nothing left behind. A new tab or a reload starts fresh.
@@ -104,3 +105,43 @@ export function newId(now = Date.now()): string {
 /** The last moment the app was seen running, so a closed app resumes paused at that moment. */
 export function markSeen(at: number) { try { setRaw('seen', String(at)); } catch { /* ignore */ } }
 export function lastSeen(): number { try { return Number(getRaw('seen')) || 0; } catch { return 0; } }
+
+// ------------------------------------------------------------------ history
+
+
+/** One month of past workouts. Falls back to the last copy seen when offline. */
+export async function fetchHistory(month: string): Promise<HistoryMonth | null> {
+  try {
+    const res = await fetch(`/api/history?month=${month}`);
+    if (!res.ok) throw new Error(String(res.status));
+    const h = (await res.json()) as HistoryMonth;
+    write(`history.${month}`, h);
+    return h;
+  } catch {
+    return read<HistoryMonth | null>(`history.${month}`, null);
+  }
+}
+
+export async function fetchDetail(id: string): Promise<SessionDetail | null> {
+  try {
+    const res = await fetch(`/api/sessions/${encodeURIComponent(id)}`);
+    if (!res.ok) throw new Error(String(res.status));
+    const d = (await res.json()) as SessionDetail;
+    write(`detail.${id}`, d);
+    return d;
+  } catch {
+    return read<SessionDetail | null>(`detail.${id}`, null);
+  }
+}
+
+/** Deletes one workout on the server. Needs a connection: returns false when it could not. */
+export async function deleteWorkout(id: string): Promise<boolean> {
+  try {
+    const res = await fetch(`/api/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (!res.ok && res.status !== 404) return false;
+    removeRaw(`detail.${id}`);
+    return true;
+  } catch {
+    return false;
+  }
+}

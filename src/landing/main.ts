@@ -2,6 +2,7 @@
 import '@fontsource-variable/jost/wght.css';
 import './landing.css';
 import { figure, type Pose } from '../app/figures';
+import { initAnalytics, track } from './track';
 import { PRICES, isEmail, type InterestPayload, type PayModel } from '../shared/interest';
 
 document.querySelectorAll<HTMLElement>('[data-fig]').forEach(el => {
@@ -26,6 +27,7 @@ const otherInput = $<HTMLInputElement>('price-other');
 const answers: { would_use?: string; pay_model?: PayModel; price?: string } = {};
 
 function openForm() {
+  track('form_open');
   card.hidden = false;
   thanks.hidden = true;
   lead.classList.add('open');
@@ -97,6 +99,7 @@ form.addEventListener('submit', async e => {
     const res = await fetch('/interest', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const data = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) throw new Error(data.error || 'Could not send that. Please try again.');
+    track('form_sent', { pay_model: model, would_use: body.would_use });
     card.hidden = true;
     thanks.hidden = false;
     opener.hidden = true;
@@ -111,3 +114,6 @@ form.addEventListener('submit', async e => {
 });
 
 $('thanks').querySelector('a')?.addEventListener('click', () => { lead.classList.remove('open'); });
+
+initAnalytics();
+document.querySelector<HTMLAnchorElement>('a[href="/demo/"]')?.addEventListener('click', () => track('demo_click'));

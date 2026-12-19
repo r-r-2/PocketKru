@@ -4,6 +4,9 @@
 //   GET  /api/plans                        the plans bundled with this deploy
 //   POST /api/sessions                     save or update one workout (safe to resend)
 //   GET  /api/summary?plan_id=&month=      last time, a suggestion for today, days trained this month
+//   GET  /api/history?month=YYYY-MM        that month's workouts, newest first, and the month before with any
+//   GET  /api/sessions/:id                 one workout in full
+//   DELETE /api/sessions/:id               delete one workout (kept as deleted_at, hidden everywhere)
 //   POST /interest                         public: one answer from the landing page form
 //
 // Cloudflare Access protects /app and /api. The landing page (/) and /interest are public.
@@ -12,6 +15,7 @@ import { PLANS, findPlan } from '../shared/plans';
 import type { Plan } from '../shared/plan';
 import { validatePayload, type SessionPayload } from '../shared/session';
 import { validateInterest, type InterestPayload } from '../shared/interest';
+import { fullPct, isMonth, type DetailSection, type HistoryItem, type RoundResultCode, type SessionDetail } from '../shared/history';
 
 export interface Env {
   DB: D1Database;
@@ -43,6 +47,10 @@ export default {
       if (url.pathname === '/api/plans' && request.method === 'GET') return json({ plans: PLANS });
       if (url.pathname === '/api/sessions' && request.method === 'POST') return await saveSession(request, env);
       if (url.pathname === '/api/summary' && request.method === 'GET') return await summary(url, env);
+      if (url.pathname === '/api/history' && request.method === 'GET') return await history(url, env);
+      const one = url.pathname.match(/^\/api\/sessions\/([0-9A-Za-z_-]{8,64})$/);
+      if (one && request.method === 'GET') return await sessionDetail(one[1], env);
+      if (one && request.method === 'DELETE') return await deleteSession(one[1], env);
       return json({ error: 'Not found' }, 404);
     } catch (err) {
       console.error(err);
@@ -171,6 +179,78 @@ async function summary(url: URL, env: Env): Promise<Response> {
     aim: suggestion(last?.feel ?? null, sections),
     days: days.results.map(d => d.local_date),
   });
+}
+
+// ------------------------------------------------------------------ history
+
+async function roundsBySession(env: Env, ids: string[]) {
+  const out = new Map<string, { section_idx: number; name: string; kind: string; work_s: number; result: RoundResultCode }[]>();
+  if (!ids.length) return out;
+  const rows = await env.DB.prepare(
+    `SELECT session_id, section_idx, section_name AS name, section_kind AS kind, planned_s AS work_s, round, result
+     FROM v_rounds WHERE session_id IN (SELECT value FROM json_each(?1)) ORDER BY session_id, section_idx, round`,
+  ).bind(JSON.stringify(ids)).all<{ session_id: string; section_idx: number; name: string; kind: string; work_s: number; round: number; result: RoundResultCode }>();
+  for (const r of rows.results) {
+    const list = out.get(r.session_id) ?? [];
+    list.push(r);
+    out.set(r.session_id, list);
+  }
+  return out;
+}
+
+function groupSections(rows: { section_idx: number; name: string; kind: string; work_s: number; result: RoundResultCode }[]): DetailSection[] {
+  const by = new Map<number, DetailSection>();
+  for (const r of rows) {
+    const sec = by.get(r.section_idx) ?? { name: r.name, kind: r.kind, work_s: r.work_s, rounds: [] };
+    sec.rounds.push(r.result);
+    by.set(r.section_idx, sec);
+  }
+  return [...by.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+}
+
+async function history(url: URL, env: Env): Promise<Response> {
+  const month = url.searchParams.get('month') ?? '';
+  if (!isMonth(month)) return json({ error: 'month must look like 2026-12.' }, 400);
+  const list = await env.DB.prepare(
+    `SELECT id, local_start, local_date, status, feel, active_s FROM v_session_summary
+     WHERE substr(local_date, 1, 7) = ?1 AND status != 'in_progress' ORDER BY local_start DESC`,
+  ).bind(month).all<Omit<HistoryItem, 'sections'>>();
+  const rounds = await roundsBySession(env, list.results.map(r => r.id));
+  const sessions: HistoryItem[] = list.results.map(r => ({
+    ...r,
+    sections: groupSections(rounds.get(r.id) ?? []).filter(s => s.rounds.length > 1).map(s => ({ name: s.name, rounds: s.rounds })),
+  }));
+  const prev = await env.DB.prepare(
+    `SELECT substr(MAX(local_date), 1, 7) AS m FROM v_sessions WHERE local_date < ?1 AND status != 'in_progress'`,
+  ).bind(`${month}-01`).first<{ m: string | null }>();
+  return json({
+    month,
+    workouts: sessions.length,
+    active_s: sessions.reduce((a, s) => a + (s.active_s ?? 0), 0),
+    full_pct: fullPct(sessions),
+    sessions,
+    prev: prev?.m ?? null,
+  });
+}
+
+async function sessionDetail(id: string, env: Env): Promise<Response> {
+  const s = await env.DB.prepare(
+    `SELECT id, local_start, status, feel, active_s, paused_s,
+            CASE WHEN ended_at IS NULL THEN NULL ELSE datetime(ended_at/1000 + utc_offset_min*60, 'unixepoch') END AS local_end
+     FROM v_sessions WHERE id = ?1`,
+  ).bind(id).first<Omit<SessionDetail, 'sections'>>();
+  if (!s) return json({ error: 'No such workout.' }, 404);
+  const rounds = await roundsBySession(env, [id]);
+  return json({ ...s, sections: groupSections(rounds.get(id) ?? []) } satisfies SessionDetail);
+}
+
+async function deleteSession(id: string, env: Env): Promise<Response> {
+  const now = Date.now();
+  const res = await env.DB.prepare(
+    'UPDATE sessions SET deleted_at = ?2, updated_at = ?2 WHERE id = ?1 AND deleted_at IS NULL',
+  ).bind(id, now).run();
+  if (!res.meta.changes) return json({ error: 'No such workout.' }, 404);
+  return json({ ok: true, id });
 }
 
 /**
