@@ -31,7 +31,8 @@ body {
   height: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  /* the larger of the phone's safe area or a small margin, never both added together */
+  padding: max(env(safe-area-inset-top, 0px), 10px) 10px max(env(safe-area-inset-bottom, 0px), 12px);
   display: flex;
   flex-direction: column;
 }
@@ -174,7 +175,7 @@ button:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
 /* ---------------------------------------------------------------- demo */
 .demo-strip {
   width: 100%; max-width: 480px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;
-  padding: calc(env(safe-area-inset-top, 0px) + 8px) 18px 0; color: var(--cream); font-size: 15px;
+  padding: max(env(safe-area-inset-top, 0px), 8px) 18px 0; color: var(--cream); font-size: 15px;
 }
 .demo-strip b { font-weight: 700; letter-spacing: 0.08em; }
 .demo-strip a { color: var(--cream); text-underline-offset: 3px; min-height: 32px; display: inline-flex; align-items: center; }
@@ -182,6 +183,14 @@ body.demo { display: flex; flex-direction: column; }
 body.demo #app { width: 100%; flex: 1; height: auto; min-height: 0; padding-top: 8px; }
 .ready-side, .done-rounds, .done-feel { display: flex; flex-direction: column; gap: 12px; }
 .text-link { color: var(--navy); font-size: 17px; text-underline-offset: 3px; margin-top: 4px; }
+
+/* ---------------------------------------------------------------- reading screens
+   The start, History and workout detail screens scroll as a whole page; the card grows with
+   its content. Workout screens stay fixed to the screen. */
+html:has(body.scroll), body.scroll { height: auto; min-height: 100%; }
+body.scroll #app { height: auto; min-height: 100vh; min-height: 100dvh; }
+body.scroll.demo #app { min-height: 0; }
+body.scroll .card { flex: 1 0 auto; overflow: visible; }
 
 /* ---------------------------------------------------------------- history */
 .month-card { border: 0; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
@@ -239,8 +248,8 @@ body.demo #app { width: 100%; flex: 1; height: auto; min-height: 0; padding-top:
    bigger type; landscape tablets and desktops split into the clock on the left and what to do
    on the right. */
 @media (min-width: 700px) and (min-height: 600px) {
-  #app { max-width: none; padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px); }
-  .demo-strip { max-width: none; padding: calc(env(safe-area-inset-top, 0px) + 10px) 30px 0; font-size: 17px; }
+  #app { max-width: none; padding: max(env(safe-area-inset-top, 0px), 16px) 16px max(env(safe-area-inset-bottom, 0px), 16px); }
+  .demo-strip { max-width: none; padding: max(env(safe-area-inset-top, 0px), 10px) 30px 0; font-size: 17px; }
   body.demo #app { padding-top: 10px; }
   .card { padding: 36px 44px 28px; gap: 16px; }
   .head .word, .head .right { font-size: 28px; }
