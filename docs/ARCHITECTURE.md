@@ -39,7 +39,7 @@ plain TypeScript and template strings, bundled by Vite.
 |---|---|---|
 | `/` | public | landing page (`index.html`, `src/landing/`), interest form opens on "I'd use this" |
 | `/interest` | public | form endpoint, writes to `interest` |
-| `/demo/` | public | the same app in demo mode (`demo/index.html`): a 3-minute taster (`?full` for the whole plan), no `/api` calls, its own `pk.demo.*` storage, Done leads to `/#interest` |
+| `/demo/` | public | the same app in demo mode (`demo/index.html`): a 3-minute taster (`?full` for the whole plan), no `/api` calls, keeps nothing in the browser (memory only), Done leads to `/#interest` |
 | `/app/` | Cloudflare Access | the timer app (`app/index.html`, `src/app/`), installable, offline |
 | `/api/*` | Cloudflare Access | workout API |
 

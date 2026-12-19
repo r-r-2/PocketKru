@@ -1,4 +1,5 @@
 // Landing page: stick figures, and the interest form that opens on request.
+import '@fontsource-variable/jost/wght.css';
 import './landing.css';
 import { figure, type Pose } from '../app/figures';
 import { PRICES, isEmail, type InterestPayload, type PayModel } from '../shared/interest';

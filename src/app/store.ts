@@ -3,17 +3,27 @@
 import type { State } from '../shared/engine';
 import type { SessionPayload } from '../shared/session';
 
-// The demo keeps its own keys, so it can never mix with real workouts on the same phone.
-let prefix = 'pk.';
-export function useStorePrefix(p: string) { prefix = p; }
-const key = (name: string) => prefix + name;
+// The public demo keeps everything in memory only: nothing is written to the visitor's browser,
+// so there is nothing to consent to and nothing left behind. A new tab or a reload starts fresh.
+let memory: Map<string, string> | null = null;
+export function useMemoryOnly() { memory = new Map(); }
+const key = (name: string) => 'pk.' + name;
+function getRaw(name: string): string | null {
+  return memory ? memory.get(name) ?? null : localStorage.getItem(key(name));
+}
+function setRaw(name: string, value: string) {
+  if (memory) memory.set(name, value); else localStorage.setItem(key(name), value);
+}
+function removeRaw(name: string) {
+  if (memory) memory.delete(name); else localStorage.removeItem(key(name));
+}
 const ACTIVE = 'active';
 const OUTBOX = 'outbox';
 const SUMMARY = 'summary';
 
 function read<T>(name: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key(name));
+    const raw = getRaw(name);
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
@@ -21,12 +31,12 @@ function read<T>(name: string, fallback: T): T {
 }
 function write(name: string, value: unknown) {
   try {
-    localStorage.setItem(key(name), JSON.stringify(value));
+    setRaw(name, JSON.stringify(value));
   } catch { /* storage full or blocked: the workout keeps running in memory */ }
 }
 
 export const loadActive = () => read<State | null>(ACTIVE, null);
-export const saveActive = (s: State | null) => (s ? write(ACTIVE, s) : localStorage.removeItem(key(ACTIVE)));
+export const saveActive = (s: State | null) => (s ? write(ACTIVE, s) : removeRaw(ACTIVE));
 
 export const outbox = () => read<SessionPayload[]>(OUTBOX, []);
 export function queue(p: SessionPayload) {
@@ -91,4 +101,6 @@ export function newId(now = Date.now()): string {
   return time + rand;
 }
 
-export const seenKey = () => key('seen');
+/** The last moment the app was seen running, so a closed app resumes paused at that moment. */
+export function markSeen(at: number) { try { setRaw('seen', String(at)); } catch { /* ignore */ } }
+export function lastSeen(): number { try { return Number(getRaw('seen')) || 0; } catch { return 0; } }

@@ -10,7 +10,7 @@
   --done: #8BD16A;
   --field: #FFFDF9;
   --danger: #A3261E;
-  --font: 'Jost', 'Futura', 'Avenir Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Jost Variable', 'Jost', 'Futura', 'Avenir Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
