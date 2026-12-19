@@ -40,6 +40,8 @@ to `main` (results in the Security tab). Fix findings rather than silencing them
 | `app/index.html`, `src/app/` | The timer app (served at `/app/`): `main.ts` (screens and taps), `figures.ts` (stick figures, icons), `device.ts` (wake lock, sound), `store.ts` (local save, outbox, sync), `styles.css`. |
 | `src/worker/index.ts` | Worker: serves `dist/`, `/api/*` and the public `POST /interest`. |
 | `src/shared/interest.ts` | Interest form shape and validation. |
+| `src/shared/history.ts` | History and workout-detail shapes, shared by the Worker and the app. |
+| `src/app/sample.ts` | Sample history for the demo (memory only). |
 | `plans/*.json` | Workout plans. |
 | `migrations/NNNN_*.sql` | D1 schema, applied in order by Wrangler. |
 | `tests/unit`, `tests/schema`, `tests/e2e` | Tests by level. |

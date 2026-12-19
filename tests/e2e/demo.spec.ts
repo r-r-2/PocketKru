@@ -61,9 +61,13 @@ test('a new tab starts the demo fresh', async ({ context }) => {
   await expect(second.getByTestId('screen-ready')).toBeVisible();
 });
 
-test('the demo loads nothing from other sites', async ({ page }) => {
+test('landing and demo load nothing from other sites except Google Analytics', async ({ page }) => {
   const outside: string[] = [];
-  page.on('request', r => { if (!r.url().startsWith('http://127.0.0.1')) outside.push(r.url()); });
+  await page.route(/googletagmanager\.com|google-analytics\.com/, r => r.abort());
+  page.on('request', r => {
+    const host = new URL(r.url()).hostname;
+    if (host !== '127.0.0.1' && host !== 'www.googletagmanager.com' && !host.endsWith('google-analytics.com')) outside.push(r.url());
+  });
   for (const path of ['/', '/demo/']) { await page.goto(path); await page.waitForLoadState('networkidle'); }
   expect(outside).toEqual([]);
 });

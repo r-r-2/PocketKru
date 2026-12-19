@@ -183,6 +183,57 @@ body.demo #app { width: 100%; flex: 1; height: auto; min-height: 0; padding-top:
 .ready-side, .done-rounds, .done-feel { display: flex; flex-direction: column; gap: 12px; }
 .text-link { color: var(--navy); font-size: 17px; text-underline-offset: 3px; margin-top: 4px; }
 
+/* ---------------------------------------------------------------- history */
+.month-card { border: 0; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.month-card .link { font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.card.history { background: var(--paper); overflow-y: auto; padding: 18px 18px 24px; }
+.card.detail { background: var(--paper); overflow-y: auto; padding: 18px 18px 24px; }
+.sheet { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 720px; margin: 0 auto; min-height: 100%; }
+.hist-head { display: flex; justify-content: space-between; align-items: center; }
+.back-link { border: 0; background: transparent; padding: 0; min-height: 44px; font-size: 26px; font-weight: 600; display: inline-flex; align-items: center; }
+.hist-month { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.hist-month h2 { font-size: 22px; font-weight: 600; margin: 0 4px; }
+.stats { flex-direction: row; justify-content: space-between; padding: 20px 22px; }
+.stats div { display: flex; flex-direction: column; gap: 4px; }
+.stats b { font-size: 30px; font-weight: 600; line-height: 1.05; }
+.stats span { font-size: 14px; color: var(--muted); }
+.hist-list { padding: 4px 22px; gap: 0; }
+.hist-row { border: 0; border-top: 1.5px solid #ECE6DA; background: transparent; width: 100%; text-align: left; font: inherit; color: inherit;
+  display: flex; flex-direction: column; gap: 12px; padding: 18px 0; cursor: pointer; }
+.hist-row:first-child { border-top: 0; }
+.hr-top, .hr-bot { display: flex; justify-content: space-between; gap: 12px; }
+.hr-top { align-items: baseline; }
+.hr-bot { align-items: center; }
+.hr-top b { font-size: 20px; font-weight: 600; }
+.hr-top span { font-size: 16px; color: var(--muted); white-space: nowrap; }
+.hr-dots { display: flex; gap: 12px; flex-wrap: wrap; }
+.feel { font-size: 14px; font-weight: 600; border: 1.5px solid var(--navy); border-radius: 6px; padding: 4px 10px; white-space: nowrap; }
+.ended { font-size: 15px; font-weight: 600; color: var(--danger); margin-top: -4px; }
+.rdots { display: inline-flex; gap: 4px; }
+.rdots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.6px var(--navy); }
+.rdots i.full { background: var(--navy); }
+.rdots i.most { background: linear-gradient(90deg, var(--navy) 75%, transparent 75%); }
+.rdots i.half { background: linear-gradient(90deg, var(--navy) 50%, transparent 50%); }
+.rdots.big { gap: 7px; flex-wrap: wrap; }
+.rdots.big i { width: 20px; height: 20px; box-shadow: inset 0 0 0 2px var(--navy); }
+.older { align-self: center; border: 2px solid var(--navy); background: transparent; border-radius: 6px; min-height: 52px; padding: 0 30px; font-size: 18px; font-weight: 600; margin-top: 6px; }
+.hist-empty, .hist-end { text-align: center; color: var(--muted); font-size: 16px; margin: 6px 0; }
+.legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; font-size: 14px; color: var(--muted); margin: auto 0 0; padding-top: 14px; }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.detail .when { padding: 20px 22px; gap: 10px; }
+.detail .span { font-size: 17px; margin: 0; color: var(--muted); }
+.detail .secs { padding: 20px 22px; margin: 0; }
+.detail .felt { padding: 18px 22px 20px; gap: 12px; }
+.secs { display: flex; flex-direction: column; gap: 18px; }
+.sec { display: flex; flex-direction: column; gap: 10px; }
+.chips span.chip { display: flex; align-items: center; justify-content: center; }
+.chips .chip[data-on='true'] { background: var(--navy); color: var(--paper-card); }
+.del { border: 0; background: transparent; color: var(--danger); font-size: 18px; font-weight: 600; min-height: 48px; }
+.confirm { display: flex; flex-direction: column; gap: 12px; background: var(--paper-card); border-radius: 18px; padding: 18px 20px; }
+.confirm p { margin: 0; font-size: 17px; font-weight: 500; }
+.confirm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ctl.danger-fill { background: var(--danger); border-color: var(--danger); color: #fff; }
+
 /* ---------------------------------------------------------------- tablets and desktops
    The whole screen is the card: no phone-sized column. Portrait tablets keep one column with
    bigger type; landscape tablets and desktops split into the clock on the left and what to do
@@ -225,6 +276,7 @@ body.demo #app { width: 100%; flex: 1; height: auto; min-height: 0; padding-top:
     column-gap: clamp(32px, 5vw, 96px);
     row-gap: 14px;
   }
+  .card.history, .card.detail { display: flex; }
   .card > .overall, .card > .head { grid-column: 1 / -1; }
   .timer, .timer.small { font-size: min(44vh, 21vw); }
   .card > .dots { grid-area: 3 / 1; }

@@ -55,7 +55,7 @@ test('a whole workout: warm-up, rounds, skipping ahead, ending, logging and savi
   await expect(page.getByTestId('screen-ready')).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Saved.');
   await expect(page.getByTestId('last-time')).toContainText('felt hard');
-  await expect(page.getByText(/^\d+ workouts?$/)).toBeVisible();
+  await expect(page.getByText(/^\d+ workouts? · History ›$/)).toBeVisible();
 });
 
 test('leaving the app pauses the workout at that moment', async ({ page }) => {

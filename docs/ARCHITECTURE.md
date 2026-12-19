@@ -45,6 +45,14 @@ plain TypeScript and template strings, bundled by Vite.
 
 Vite builds all three pages (`vite.config.ts` inputs). The service worker is scoped to `/app/`.
 
+## History
+
+The start screen's month card opens History. It loads the current month only; an older month loads when its "‹ Month" button is tapped. Each row opens a read-only detail with Delete (asks first, needs a connection). Months and details are cached on the phone for offline viewing. The demo shows sample workouts from `src/app/sample.ts`, kept in memory.
+
+## Analytics
+
+Only the landing page and the demo are counted; the app at `/app` never is. They load Google Analytics 4 (`G-1FXFN1QNGG`, `src/landing/track.ts`) with consent for analytics and ad storage set to "denied", so GA sets no cookies and sends cookieless pings; Google signals and ad personalisation are off. Expect thinner, partly modelled numbers, and nothing from visitors whose ad blocker blocks Google's script. Events: page views, `demo_click`, `form_open`, `form_sent` (with `pay_model`, `would_use`), `demo_start`, `demo_finish`, `demo_interest` (with `plan`).
+
 ## App behaviour
 
 - **Auto-pause:** `visibilitychange → hidden` and `pagehide` pause with reason `left_app`.
@@ -84,6 +92,9 @@ Navy `#13233A` text and frame, Jost font. Mockups: the PocketKru design canvas (
 | GET | `/api/plans` | plans bundled with this deploy |
 | POST | `/api/sessions` | upsert one workout with its rounds, pauses, events (one `batch`) |
 | GET | `/api/summary?plan_id=&month=YYYY-MM` | last session, a suggestion, days trained this month |
+| GET | `/api/history?month=YYYY-MM` | that month's workouts newest first, its totals, and `prev`: the nearest earlier month with any |
+| GET | `/api/sessions/:id` | one workout in full: times, paused time, every section's rounds, feel |
+| DELETE | `/api/sessions/:id` | delete one workout: sets `deleted_at`, so every view hides it |
 | POST | `/interest` | **public**: one answer from the landing page form (honeypot, 5 per visitor per day) |
 
 `POST /api/sessions` also writes the plan's rows (`plans`, `plan_versions`, `plan_sections`,
