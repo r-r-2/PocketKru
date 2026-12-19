@@ -35,6 +35,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Dependency audit (fails on high or critical)
+        run: npm audit --audit-level=high
+
       - name: Typecheck
         run: npm run typecheck
       - name: Unit tests
