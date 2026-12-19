@@ -111,9 +111,14 @@ button:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
   font-weight: 600;
 }
 .hero:active { transform: translateY(1px); }
-.controls { display: flex; justify-content: space-between; align-items: center; }
-.text-btn { min-height: 48px; padding: 0 12px; border: 0; background: transparent; font-size: 18px; font-weight: 600; }
-.outline-btn { min-height: 48px; padding: 0 32px; border-radius: 6px; border: 2px solid var(--navy); background: transparent; font-size: 18px; font-weight: 600; }
+.controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.controls.one { grid-template-columns: 1fr; }
+.ctl {
+  min-height: 56px; border-radius: 6px; border: 2px solid var(--navy); background: transparent;
+  font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.ctl-pause { background: rgba(19, 35, 58, 0.12); }
+.ctl:active { transform: translateY(1px); }
 .options { display: flex; flex-direction: column; }
 .options .label { font-size: 17px; opacity: 0.8; padding: 4px 0 6px; }
 .option {
@@ -175,4 +180,74 @@ button:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
 .demo-strip a { color: var(--cream); text-underline-offset: 3px; min-height: 32px; display: inline-flex; align-items: center; }
 body.demo { display: flex; flex-direction: column; }
 body.demo #app { width: 100%; flex: 1; height: auto; min-height: 0; padding-top: 8px; }
+.ready-side, .done-rounds, .done-feel { display: flex; flex-direction: column; gap: 12px; }
 .text-link { color: var(--navy); font-size: 17px; text-underline-offset: 3px; margin-top: 4px; }
+
+/* ---------------------------------------------------------------- tablets and desktops
+   The whole screen is the card: no phone-sized column. Portrait tablets keep one column with
+   bigger type; landscape tablets and desktops split into the clock on the left and what to do
+   on the right. */
+@media (min-width: 700px) and (min-height: 600px) {
+  #app { max-width: none; padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px); }
+  .demo-strip { max-width: none; padding: calc(env(safe-area-inset-top, 0px) + 10px) 30px 0; font-size: 17px; }
+  body.demo #app { padding-top: 10px; }
+  .card { padding: 36px 44px 28px; gap: 16px; }
+  .head .word, .head .right { font-size: 28px; }
+  .overall .seg { height: 8px; }
+  .overall .label { font-size: 18px; }
+  .dots i { width: 18px; height: 18px; }
+  .timer, .timer.small { font-size: min(26vh, 34vw); }
+  .exercise .n { font-size: 44px; width: 64px; }
+  .exercise .t { font-size: 36px; }
+  .line { font-size: 32px; }
+  .line b { font-size: 38px; }
+  .line .sub { font-size: 26px; }
+  .meta { font-size: 20px; }
+  .hero { min-height: 84px; font-size: 30px; }
+  .ctl { font-size: 21px; min-height: 64px; }
+  .option { font-size: 22px; min-height: 56px; }
+  .chip { min-height: 54px; font-size: 19px; }
+  .countdown-n { font-size: min(44vh, 60vw); }
+  .big-minutes b { font-size: 140px; }
+  .ready-head .date { font-size: 44px; }
+  .plan-row .name { font-size: 28px; }
+  .plan-row .detail { font-size: 20px; }
+  .last { font-size: 34px; }
+  .row-label b { font-size: 24px; }
+  .done-dots button { width: 28px; height: 28px; }
+}
+
+@media (min-width: 700px) and (min-height: 600px) and (orientation: landscape) {
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
+    grid-template-rows: auto auto auto 1fr auto;
+    column-gap: clamp(32px, 5vw, 96px);
+    row-gap: 14px;
+  }
+  .card > .overall, .card > .head { grid-column: 1 / -1; }
+  .timer, .timer.small { font-size: min(44vh, 21vw); }
+  .card > .dots { grid-area: 3 / 1; }
+  .card > .timer { grid-area: 4 / 1; align-self: end; }
+  .card > .pill { grid-area: 5 / 1; align-self: end; margin-bottom: 12px; }
+  .card > .exercises, .card > .line { grid-area: 3 / 2 / 5 / 3; align-self: start; margin-top: 0; }
+  .card > .notice { grid-area: 4 / 2; align-self: center; }
+  .card > .foot { grid-area: 4 / 2 / 6 / 3; align-self: end; margin-top: 0; }
+  .card > .countdown-n { grid-area: 3 / 1 / 6 / 2; font-size: min(52vh, 26vw); text-align: left; }
+  .card.pause > .foot { grid-area: 3 / 2 / 6 / 3; }
+
+  /* ready: the plan on the left, notes and Start on the right */
+  .card.ready { grid-template-rows: auto auto 1fr auto; }
+  .card.ready > .ready-head { grid-column: 1 / -1; }
+  .card.ready > .plan-panel { grid-area: 2 / 1 / 5 / 2; align-self: start; padding: 18px 24px; }
+  .card.ready > .ready-side { grid-area: 2 / 2; }
+  .card.ready > .notice { grid-area: 3 / 2; }
+  .card.ready > .foot { grid-area: 4 / 2; }
+  .month { grid-template-columns: repeat(11, 14px); }
+
+  /* done: minutes and rounds on the left, how it felt and the button on the right */
+  .card.done > .big-minutes { grid-area: 3 / 1; }
+  .card.done > .done-rounds { grid-area: 4 / 1 / 6 / 2; align-self: start; }
+  .card.done > .done-feel { grid-area: 3 / 2 / 5 / 3; align-self: start; }
+  .card.done > .foot { grid-area: 5 / 2; }
+}
