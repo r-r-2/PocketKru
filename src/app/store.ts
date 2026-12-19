@@ -3,26 +3,30 @@
 import type { State } from '../shared/engine';
 import type { SessionPayload } from '../shared/session';
 
-const ACTIVE = 'pk.active';
-const OUTBOX = 'pk.outbox';
-const SUMMARY = 'pk.summary';
+// The demo keeps its own keys, so it can never mix with real workouts on the same phone.
+let prefix = 'pk.';
+export function useStorePrefix(p: string) { prefix = p; }
+const key = (name: string) => prefix + name;
+const ACTIVE = 'active';
+const OUTBOX = 'outbox';
+const SUMMARY = 'summary';
 
-function read<T>(key: string, fallback: T): T {
+function read<T>(name: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(key(name));
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
   }
 }
-function write(key: string, value: unknown) {
+function write(name: string, value: unknown) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(key(name), JSON.stringify(value));
   } catch { /* storage full or blocked: the workout keeps running in memory */ }
 }
 
 export const loadActive = () => read<State | null>(ACTIVE, null);
-export const saveActive = (s: State | null) => (s ? write(ACTIVE, s) : localStorage.removeItem(ACTIVE));
+export const saveActive = (s: State | null) => (s ? write(ACTIVE, s) : localStorage.removeItem(key(ACTIVE)));
 
 export const outbox = () => read<SessionPayload[]>(OUTBOX, []);
 export function queue(p: SessionPayload) {
@@ -86,3 +90,5 @@ export function newId(now = Date.now()): string {
   for (const b of bytes) rand += A[b % 32];
   return time + rand;
 }
+
+export const seenKey = () => key('seen');

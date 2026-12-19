@@ -30,7 +30,7 @@ wherever you train. Nothing is hard-deleted.
 
     npm ci
     npm run db:migrate:local
-    npm run dev            # landing page at http://localhost:8787, app at /app/
+    npm run dev            # landing page at http://localhost:8787, app at /app/, demo at /demo/
 
 ## Tests
 

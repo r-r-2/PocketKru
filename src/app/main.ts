@@ -5,15 +5,19 @@ import {
   roundKey, sectionRounds, setFeel, setRoundResult, skip, skipToSection, tick, view,
   type Feel, type Phase, type RoundResult, type State,
 } from '../shared/engine';
-import { DEFAULT_PLAN_ID, findPlan } from '../shared/plans';
+import { DEFAULT_PLAN_ID, findPlan, tasterPlan } from '../shared/plans';
 import type { Plan, Section } from '../shared/plan';
 import { toPayload } from '../shared/session';
 import { PAUSE_GLYPH, figure, icon, type Pose } from './figures';
 import { cue, keepAwake, onWakeChange, unlockAudio } from './device';
-import { fetchSummary, flushOutbox, loadActive, newId, queue, saveActive, type Summary } from './store';
+import { fetchSummary, flushOutbox, loadActive, newId, queue, saveActive, seenKey, useStorePrefix, type Summary } from './store';
 
 const APP_VERSION = '0.1.0';
-const plan: Plan = findPlan(DEFAULT_PLAN_ID)!;
+// /demo/ is public: same screens, a short plan, nothing sent to the server.
+const DEMO = location.pathname.startsWith('/demo');
+const FULL = DEMO && new URLSearchParams(location.search).has('full');
+if (DEMO) useStorePrefix(FULL ? 'pk.demo.full.' : 'pk.demo.');
+const plan: Plan = DEMO && !FULL ? tasterPlan() : findPlan(DEFAULT_PLAN_ID)!;
 const tl: Phase[] = buildTimeline(plan);
 const root = document.getElementById('app')!;
 
@@ -123,9 +127,9 @@ function readyScreen(): string {
   const bars: Record<string, string> = { warmup: 'var(--warm)', emom: 'var(--work)', intervals: 'var(--work)', cooldown: 'var(--cool)' };
   const rows = plan.sections.map(sec => {
     const e = exerciseOf(sec.targets[0].exercise);
-    const detail = sec.kind === 'emom' ? `${sec.rounds} rounds, one a minute`
-      : sec.kind === 'intervals' ? `${sec.rounds} rounds of ${fmtClock(sec.work_s * 1000)}`
-      : `${Math.round(sec.work_s / 60)} min`;
+    const detail = sec.kind === 'emom' && sec.work_s === 60 ? `${sec.rounds} rounds, one a minute`
+      : sec.rounds > 1 ? `${sec.rounds} rounds of ${fmtClock(sec.work_s * 1000)}`
+      : sec.work_s % 60 === 0 ? `${sec.work_s / 60} min` : fmtClock(sec.work_s * 1000);
     return `<div class="plan-row"><i class="bar" style="background:${bars[sec.kind]}"></i>${icon(e.icon, 32)}
       <span><span class="name">${esc(sec.name)}</span><span class="detail">${detail}</span></span></div>`;
   }).join('');
@@ -150,15 +154,21 @@ function readyScreen(): string {
     last = `<span class="muted">${day}</span><div class="last" data-testid="last-time">${did}${felt}${summary.aim ? ` ${esc(summary.aim)}.` : ''}</div>`;
   }
 
+  const history = DEMO
+    ? `<div class="panel" data-testid="demo-note">${FULL
+      ? '<span class="muted">The full workout</span><div class="last">Every round, at full length. <span class="muted">Nothing is saved.</span></div><a class="text-link" href="/demo/">Or try the 3-minute taster</a>'
+      : '<span class="muted">A 3-minute taster</span><div class="last">Every screen of a real workout, sped up. <span class="muted">Try pausing and skipping too.</span></div><a class="text-link" href="/demo/?full">Or run the full 30-minute workout</a>'}</div>`
+    : `<div class="panel"><div class="row-label"><b>${monthName}</b><span class="muted">${trained.size} workout${trained.size === 1 ? '' : 's'}</span></div>
+      <div class="month" role="img" aria-label="Days trained this month">${month}</div></div>
+    <div class="panel">${last}</div>`;
+
   return `<section class="card ready" data-testid="screen-ready">
     <div class="ready-head"><span class="date">${dateLabel} <span>${monthDay}</span></span><span class="muted">${total} min</span></div>
     <div class="panel">${rows}</div>
-    <div class="panel"><div class="row-label"><b>${monthName}</b><span class="muted">${trained.size} workout${trained.size === 1 ? '' : 's'}</span></div>
-      <div class="month" role="img" aria-label="Days trained this month">${month}</div></div>
-    <div class="panel">${last}</div>
+    ${history}
     ${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ''}
     <div class="foot">
-      ${hero('Start workout', 'start')}
+      ${hero(DEMO ? 'Start the demo' : 'Start workout', 'start')}
     </div>
   </section>`;
 }
@@ -252,12 +262,12 @@ function doneScreen(s: State): string {
   const feels: Feel[] = ['easy', 'good', 'hard', 'wrecked'];
   return `<section class="card done" data-testid="screen-done">
     ${overall(1, 1, s.sessionStatus === 'completed' ? 'All done' : 'Ended early')}
-    <div class="head"><span class="word">DONE</span><span class="right" style="font-size:18px">${time(s.startedAt)} to ${time(end)}</span></div>
+    <div class="head"><span class="word">DONE</span><span class="right" style="font-size:18px">${DEMO ? 'That was the demo' : `${time(s.startedAt)} to ${time(end)}`}</span></div>
     <div class="big-minutes"><b data-testid="minutes">${activeMin}</b><span>minutes</span></div>
     ${sections}
     <div class="row-label"><b>How did it feel?</b></div>
     <div class="chips">${feels.map(f => `<button class="chip" aria-pressed="${s.feel === f}" data-action="feel" data-feel="${f}">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}</div>
-    <div class="foot"><div style="position:relative"><div class="figure">${figure('done')}</div>${hero('Save workout', 'save')}</div></div>
+    <div class="foot"><div style="position:relative"><div class="figure">${figure('done')}</div>${DEMO ? hero("I'd use this", 'interest') : hero('Save workout', 'save')}</div></div>
   </section>`;
 }
 
@@ -320,7 +330,7 @@ let lastSeenWrite = 0;
 function loop() {
   if (!state || state.saved) return;
   const now = Date.now();
-  if (now - lastSeenWrite > 2000) { lastSeenWrite = now; try { localStorage.setItem('pk.seen', String(now)); } catch { /* ignore */ } }
+  if (now - lastSeenWrite > 2000) { lastSeenWrite = now; try { localStorage.setItem(seenKey(), String(now)); } catch { /* ignore */ } }
   const next = tick(state, tl, now);
   if (next !== state) set(next);
   else render();
@@ -334,6 +344,7 @@ function loop() {
 }
 
 async function refreshSummary() {
+  if (DEMO) return;
   const now = new Date();
   const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   summary = await fetchSummary(plan.id, month);
@@ -369,6 +380,7 @@ root.addEventListener('click', ev => {
     case 'select-round': selected = selected === el.dataset.key ? null : el.dataset.key!; render(); break;
     case 'result': set(setRoundResult(state!, Number(el.dataset.section), Number(el.dataset.round), el.dataset.result as RoundResult, now)); break;
     case 'feel': set(setFeel(state!, el.dataset.feel as Feel, now)); break;
+    case 'interest': saveActive(null); location.href = '/#interest'; break;
     case 'save': {
       queue(toPayload(state!, APP_VERSION));
       selected = null;
@@ -392,21 +404,21 @@ function leftApp() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leftApp(); });
 window.addEventListener('pagehide', leftApp);
-window.addEventListener('online', () => void flushOutbox().then(() => refreshSummary()));
+if (!DEMO) window.addEventListener('online', () => void flushOutbox().then(() => refreshSummary()));
 
 onWakeChange(ok => { awake = ok; render(); });
 
 // A workout left running when the app was closed resumes paused, never silently skipped ahead.
 if (state && state.status === 'running') {
-  const seen = Number(localStorage.getItem('pk.seen')) || state.updatedAt;
+  const seen = Number(localStorage.getItem(seenKey())) || state.updatedAt;
   state = pause(state, tl, Math.min(Date.now(), Math.max(seen, state.updatedAt) + 1000), 'left_app');
   saveActive(state);
 }
 
 render();
-void flushOutbox().then(() => refreshSummary());
+if (!DEMO) void flushOutbox().then(() => refreshSummary());
 setInterval(loop, 200);
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && import.meta.env.PROD && !DEMO) {
   window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js', { scope: '/app/' }).catch(() => {}));
 }
