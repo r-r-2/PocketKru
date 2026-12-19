@@ -78,6 +78,7 @@ legend, .label { padding: 0; width: 100%; display: flex; justify-content: space-
 .q .label { margin-bottom: 0; }
 .hint { font-size: 15px; font-weight: 400; opacity: 0.75; }
 .req { color: var(--danger); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chips button {
   flex: 1 0 auto; min-height: 46px; padding: 0 14px; border: 2px solid var(--navy); border-radius: 6px;

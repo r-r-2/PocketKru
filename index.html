@@ -40,7 +40,7 @@
             <p class="intro">PocketKru is open source. You can <a href="https://github.com/r-r-2/pocketkru">copy the code from GitHub</a> and run your own today. Right now only I can sign in to this one. If enough people want it, I may host it for you and open sign-ups to everyone. Your answers help me decide.</p>
 
             <fieldset>
-              <legend>Would you use it?</legend>
+              <legend><span>Would you use it? <span class="req" aria-hidden="true">*</span><span class="sr"> (required)</span></span></legend>
               <div class="chips" data-name="would_use">
                 <button type="button" data-value="yes">Yes</button>
                 <button type="button" data-value="maybe">Maybe</button>
@@ -49,7 +49,7 @@
             </fieldset>
 
             <fieldset>
-              <legend>Would you pay for it?</legend>
+              <legend><span>Would you pay for it? <span class="req" aria-hidden="true">*</span><span class="sr"> (required)</span></span></legend>
               <div class="chips" data-name="pay_model">
                 <button type="button" data-value="free">Free only</button>
                 <button type="button" data-value="one_time">One-time</button>
@@ -72,7 +72,7 @@
             </label>
 
             <label class="q">
-              <span class="label"><span>Email <span class="req" aria-hidden="true">*</span></span></span>
+              <span class="label"><span>Email <span class="req" aria-hidden="true">*</span><span class="sr"> (required)</span></span></span>
               <input id="email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="you@example.com" />
               <span class="hint">Only to say it is ready, or to invite you to try it early.</span>
             </label>
