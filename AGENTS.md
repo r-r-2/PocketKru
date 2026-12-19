@@ -36,6 +36,7 @@ to `main` (results in the Security tab). Fix findings rather than silencing them
 | `src/shared/plans.ts` | The list of bundled plans. New plan files must be imported here. |
 | `src/shared/session.ts` | Payload sent to the API, and `validatePayload`. Shared by app and Worker. |
 | `index.html`, `src/landing/` | Public landing page and the interest form. |
+| `demo/index.html` | Public demo: the same app code in demo mode (`DEMO` in `src/app/main.ts`, `tasterPlan()` in `src/shared/plans.ts`). |
 | `app/index.html`, `src/app/` | The timer app (served at `/app/`): `main.ts` (screens and taps), `figures.ts` (stick figures, icons), `device.ts` (wake lock, sound), `store.ts` (local save, outbox, sync), `styles.css`. |
 | `src/worker/index.ts` | Worker: serves `dist/`, `/api/*` and the public `POST /interest`. |
 | `src/shared/interest.ts` | Interest form shape and validation. |
@@ -69,7 +70,7 @@ to `main` (results in the Security tab). Fix findings rather than silencing them
 - `npm test` validates every plan; fix the reported line rather than loosening the validator.
 
 **Access**
-- `/` and `/interest` are public; `/app` and `/api` are behind Cloudflare Access. Never put
+- `/`, `/demo` and `/interest` are public; the demo must never call `/api`; `/app` and `/api` are behind Cloudflare Access. Never put
   workout data or anything private on a public path.
 
 **App**

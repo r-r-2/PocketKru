@@ -165,3 +165,14 @@ button:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
   .exercise .n { font-size: 28px; }
   .exercise .t { font-size: 24px; }
 }
+
+/* ---------------------------------------------------------------- demo */
+.demo-strip {
+  width: 100%; max-width: 480px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 18px 0; color: var(--cream); font-size: 15px;
+}
+.demo-strip b { font-weight: 700; letter-spacing: 0.08em; }
+.demo-strip a { color: var(--cream); text-underline-offset: 3px; min-height: 32px; display: inline-flex; align-items: center; }
+body.demo { display: flex; flex-direction: column; }
+body.demo #app { width: 100%; flex: 1; height: auto; min-height: 0; padding-top: 8px; }
+.text-link { color: var(--navy); font-size: 17px; text-underline-offset: 3px; margin-top: 4px; }

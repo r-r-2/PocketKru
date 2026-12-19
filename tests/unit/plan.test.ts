@@ -17,3 +17,15 @@ describe('plans', () => {
     expect(validatePlan(p).join('\n')).toMatch(/"burpee" is not in exercises/);
   });
 });
+
+describe('demo taster plan', () => {
+  it('is a valid plan of about three minutes with the same sections', async () => {
+    const { tasterPlan, findPlan, DEFAULT_PLAN_ID } = await import('../../src/shared/plans');
+    const { buildTimeline } = await import('../../src/shared/engine');
+    const t = tasterPlan();
+    expect(t.sections.map(s => s.name)).toEqual(findPlan(DEFAULT_PLAN_ID)!.sections.map(s => s.name));
+    const ms = buildTimeline(t).reduce((a, p) => a + p.durationMs, 0);
+    expect(ms).toBeGreaterThanOrEqual(150_000);
+    expect(ms).toBeLessThanOrEqual(210_000);
+  });
+});

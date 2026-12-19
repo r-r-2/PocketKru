@@ -41,6 +41,8 @@ function closeForm() {
   opener.focus();
 }
 opener.addEventListener('click', openForm);
+// The demo's Done screen links here with the form open.
+if (location.hash === '#interest') { history.replaceState(null, '', '/'); openForm(); }
 $('close-form').addEventListener('click', closeForm);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !card.hidden) closeForm(); });
 
