@@ -1,5 +1,6 @@
 // The stick-figure kru and the small exercise icons, as inline SVG.
 import type { Icon } from '../shared/plan';
+import './figures.css';
 
 export type Pose = 'warm' | 'pushup' | 'box' | 'rest' | 'pause' | 'done' | 'cool';
 
@@ -37,7 +38,7 @@ const POSES: Record<Pose, string> = {
 
 export function figure(pose: Pose, height = 100): string {
   const w = Math.round((height * 60) / 70);
-  return `<svg width="${w}" height="${height}" viewBox="0 0 60 70" aria-hidden="true">${POSES[pose]}</svg>`;
+  return `<svg class="pk-fig" width="${w}" height="${height}" viewBox="0 0 60 70" aria-hidden="true">${POSES[pose]}</svg>`;
 }
 
 export function icon(kind: Icon, size = 36): string {

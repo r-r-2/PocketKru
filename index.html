@@ -4,12 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#13233A" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="PocketKru" />
-    <meta name="description" content="A workout timer with a stick-figure kru in your pocket." />
-    <title>PocketKru</title>
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="description" content="PocketKru is a round timer for home workouts, with a stick-figure kru that counts every round with you. Kru means coach in Thai." />
+    <title>PocketKru: a coach in your pocket</title>
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/icon-180.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,8 +13,99 @@
     <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <main id="app" aria-live="polite"></main>
-    <noscript>PocketKru needs JavaScript to run the timer.</noscript>
-    <script type="module" src="/src/app/main.ts"></script>
+    <header class="top">
+      <span class="brand">PocketKru</span>
+      <a class="login" href="/app/">Log in</a>
+    </header>
+
+    <main class="page" id="top">
+      <div class="lead" id="lead">
+        <section class="hero" aria-labelledby="title">
+          <p class="kicker">Kru means coach in Thai</p>
+          <h1 id="title">A coach in your pocket.</h1>
+          <p class="pitch">A round timer for home workouts. Big numbers you can read from the floor, one colour per phase, and a stick-figure kru that counts every round with you.</p>
+          <div class="hero-foot">
+            <button type="button" class="cta" id="open-form" aria-controls="form-card" aria-expanded="false">I'd use this</button>
+            <span class="hero-fig" data-fig="pushup" data-size="130"></span>
+          </div>
+        </section>
+
+        <section class="form-card" id="form-card" aria-labelledby="form-title" hidden>
+          <form id="interest" novalidate>
+            <div class="form-top">
+              <span class="eyebrow">Tell me what you think</span>
+              <button type="button" class="close" id="close-form" aria-label="Close">×</button>
+            </div>
+            <h2 id="form-title">Would you pay for PocketKru?</h2>
+            <p class="intro">PocketKru is open source. You can <a href="https://github.com/r-r-2/pocketkru">copy the code from GitHub</a> and run your own today. Right now only I can sign in to this one. If enough people want it, I may host it for you and open sign-ups to everyone. Your answers help me decide.</p>
+
+            <fieldset>
+              <legend>Would you use it?</legend>
+              <div class="chips" data-name="would_use">
+                <button type="button" data-value="yes">Yes</button>
+                <button type="button" data-value="maybe">Maybe</button>
+                <button type="button" data-value="looking">Just looking</button>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Would you pay for it?</legend>
+              <div class="chips" data-name="pay_model">
+                <button type="button" data-value="free">Free only</button>
+                <button type="button" data-value="one_time">One-time</button>
+                <button type="button" data-value="monthly">Monthly</button>
+              </div>
+            </fieldset>
+
+            <fieldset id="price-q" hidden>
+              <legend><span>How much feels fair?</span><span class="hint" id="price-hint">one-time</span></legend>
+              <div class="chips" data-name="price" id="price-chips"></div>
+              <label class="other" id="price-other-wrap" hidden>
+                <span class="sr-only">Your price</span>
+                <input id="price-other" name="price_other" maxlength="100" placeholder="Your price, e.g. $7" autocomplete="off" />
+              </label>
+            </fieldset>
+
+            <label class="q">
+              <span class="label"><span>What would make it worth paying for?</span><span class="hint">optional</span></span>
+              <textarea id="worth-it" name="worth_it" rows="2" maxlength="1000" placeholder="More plans, Apple Watch, coach voice…"></textarea>
+            </label>
+
+            <label class="q">
+              <span class="label"><span>Email <span class="req" aria-hidden="true">*</span></span></span>
+              <input id="email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="you@example.com" />
+              <span class="hint">Only to say it is ready, or to invite you to try it early.</span>
+            </label>
+
+            <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+
+            <p class="error" id="form-error" role="alert" hidden></p>
+            <button type="submit" class="send" id="send" disabled>Send</button>
+            <p class="small">Answers are stored privately and never sold or shared.</p>
+          </form>
+        </section>
+
+        <section class="thanks" id="thanks" hidden aria-live="polite">
+          <span class="eyebrow">Thank you</span>
+          <h2>Got it. Your kru is pleased.</h2>
+          <p>I will only email you to say it is ready, or to ask if you want to try it early. Nothing else.</p>
+          <span class="thanks-fig" data-fig="done" data-size="120"></span>
+          <a class="cta" href="#top">Back to the top</a>
+        </section>
+      </div>
+
+      <section class="phases" aria-label="What a workout looks like">
+        <div class="phase warm"><span class="word">WARM UP</span><span class="num">5:00</span><span class="line">Eases you in.</span><span class="fig" data-fig="warm" data-size="54"></span></div>
+        <div class="phase work"><span class="word">WORK</span><span class="num">0:38</span><span class="line">Round done when your reps are.</span><span class="fig" data-fig="pushup" data-size="54"></span></div>
+        <div class="phase rest"><span class="word">REST</span><span class="num">0:42</span><span class="line">Breathe with your kru.</span><span class="fig" data-fig="rest" data-size="54"></span></div>
+        <div class="phase done"><span class="word">DONE</span><span class="num">32</span><span class="line">Every round logged. Aim for one more next time.</span><span class="fig" data-fig="done" data-size="54"></span></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>Open source on <a href="https://github.com/r-r-2/pocketkru">GitHub</a></span>
+      <span>Built by <a href="https://rr2.dev">Rahul</a></span>
+    </footer>
+    <script type="module" src="/src/landing/main.ts"></script>
   </body>
 </html>

@@ -1,7 +1,9 @@
 import os
 import sqlite3, datetime, json
 db=sqlite3.connect(':memory:'); db.execute('PRAGMA foreign_keys=ON')
-db.executescript(open(os.path.join(os.path.dirname(__file__), '..', '..', 'migrations', '0001_init.sql')).read())
+import glob
+for f in sorted(glob.glob(os.path.join(os.path.dirname(__file__), '..', '..', 'migrations', '*.sql'))):
+    db.executescript(open(f).read())
 ok=lambda m: print('OK  ',m)
 # plan
 plan={"id":"cindy-muaythai"}
@@ -44,3 +46,9 @@ db.execute(up,(t0-1,)); r=db.execute("select result from rounds where section_id
 db.execute(up,(t0+1,)); r=db.execute("select result from rounds where section_idx=1 and round=7").fetchone(); assert r==('half',), r; ok('newer resend applied')
 db.execute("insert into events values ('E1','S1',?,'start',NULL,NULL,NULL) on conflict(id) do nothing",(t0,)); ok('duplicate event resend is a no-op')
 assert not db.execute('pragma foreign_key_check').fetchall(); ok('foreign key check clean')
+
+# interest form
+db.execute("insert into interest (id,created_at,would_use,pay_model,price_usd,price_other,worth_it,email,country,client_key) values ('i1',0,'yes','one_time',5,NULL,'more plans','a@b.co','TH','k')")
+assert db.execute("select pay_model, answers, avg_price_usd from v_interest_summary").fetchall()==[('one_time',1,5.0)]
+expect_fail("insert into interest (id,created_at,would_use,pay_model,email,client_key) values ('i2',0,'yes','weekly','a@b.co','k')",why='unknown pay model rejected')
+ok('interest table and summary')

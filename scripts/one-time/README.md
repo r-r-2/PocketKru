@@ -41,9 +41,11 @@ Before running, `npx wrangler whoami` shows which account the token belongs to.
 - **Custom domain:** Workers & Pages → pocketkru → Settings → Domains & Routes →
   Add → Custom domain (e.g. `pocketkru.example.com`). On the same page, disable
   **workers.dev** so nobody can reach the app around Access.
-- **Access (only you can sign in):** Zero Trust → Access → Applications → Add →
-  Self-hosted. Domain: your custom domain. Policy: Allow, Include → Emails → your email.
-  The first time, Zero Trust asks for a team name and plan: choose Free.
+- **Access (only you can use the app):** Zero Trust → Access → Applications → Add →
+  Self-hosted. Add **two** destinations on your custom domain: path `app` and path `api`.
+  Policy: Allow, Include → Emails → your email. Leave `/` and `/interest` public: they are
+  the landing page and its form. The first time, Zero Trust asks for a team name and plan:
+  choose Free.
 
 After the first automatic deploy, check the custom domain still opens.
 

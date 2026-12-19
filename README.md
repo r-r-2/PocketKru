@@ -16,7 +16,8 @@ read the screen from across the room.
 One Cloudflare Worker serves the app and a small API, with a D1 (SQLite) database.
 
     src/shared   timer engine (pure functions), plan and session shapes
-    src/app      the installable web app
+    src/landing  the public landing page and interest form
+    src/app      the installable web app (served at /app/)
     src/worker   API: /api/health, /api/plans, /api/sessions, /api/summary
     plans/       workout plans as JSON (add one, open a PR)
     migrations/  D1 schema, applied in order
@@ -29,7 +30,7 @@ wherever you train. Nothing is hard-deleted.
 
     npm ci
     npm run db:migrate:local
-    npm run dev            # http://localhost:8787
+    npm run dev            # landing page at http://localhost:8787, app at /app/
 
 ## Tests
 
