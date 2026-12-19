@@ -78,6 +78,9 @@ to `main` (results in the Security tab). Fix findings rather than silencing them
 - No secrets, account IDs, personal data or workout data in the repo. Secrets live in GitHub
   secrets and `wrangler secret`. `scripts/one-time/.env` is git-ignored.
 - The D1 `database_id` in `wrangler.jsonc` is not a secret and is committed.
+- Deploys use one Cloudflare token (Workers Scripts + D1 edit, 1-year expiry) stored as the
+  `CLOUDFLARE_API_TOKEN` GitHub secret. If deploys fail with `Authentication error [code: 10000]`,
+  the token has likely expired: see "Refreshing the token" in `scripts/one-time/README.md`.
 
 **Git**
 - Small focused commits with plain messages. Don't commit or push without the owner's go-ahead.
