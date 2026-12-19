@@ -36,7 +36,8 @@ button, input, textarea { font: inherit; color: inherit; }
 
 .top, .page, .foot { width: 100%; max-width: 1280px; margin: 0 auto; }
 .top { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px 8px; color: var(--cream); }
-.brand { font-size: 22px; font-weight: 700; letter-spacing: 0.02em; }
+.brand { font-size: 22px; font-weight: 700; letter-spacing: 0.02em; display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+.brand img { display: block; border-radius: 8px; }
 .login {
   min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px;
   border: 2px solid var(--cream); border-radius: 6px; text-decoration: none; font-size: 17px; font-weight: 600;
