@@ -114,3 +114,19 @@ test('with no signal the workout is kept on the phone and synced later', async (
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('pk.outbox') ?? '[]').length)).toBe(0);
 });
+
+test('coming back hours later: says how long ago, and offers to start over', async ({ page }) => {
+  await openApp(page);
+  await startWorkout(page);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await expect(page.getByTestId('paused-meta')).toHaveText('Pause time is not counted');
+  await expect(page.getByRole('button', { name: 'Start over' })).toHaveCount(0);
+  await page.clock.fastForward(20 * 60_000);
+  await page.clock.runFor(400);
+  await expect(page.getByTestId('paused-meta')).toContainText('Paused 20 min ago');
+  await page.clock.fastForward(4 * 60 * 60_000);
+  await page.clock.runFor(400);
+  await expect(page.getByTestId('paused-meta')).toContainText('Paused 4 h ago');
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(page.getByTestId('screen-ready')).toBeVisible();
+});

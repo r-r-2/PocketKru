@@ -1,4 +1,6 @@
 // PocketKru app: renders the screens and wires taps to the engine.
+// Jost is served from this site, never from Google: no visitor data goes to a font host.
+import '@fontsource-variable/jost/wght.css';
 import './styles.css';
 import {
   back, buildTimeline, create, endWorkout, fmtClock, pause, pausedMs, restartRound, resume, roundDone,
@@ -10,13 +12,13 @@ import type { Plan, Section } from '../shared/plan';
 import { toPayload } from '../shared/session';
 import { PAUSE_GLYPH, figure, icon, type Pose } from './figures';
 import { cue, keepAwake, onWakeChange, unlockAudio } from './device';
-import { fetchSummary, flushOutbox, loadActive, newId, queue, saveActive, seenKey, useStorePrefix, type Summary } from './store';
+import { fetchSummary, flushOutbox, loadActive, newId, queue, saveActive, markSeen, lastSeen, useMemoryOnly, type Summary } from './store';
 
 const APP_VERSION = '0.1.0';
 // /demo/ is public: same screens, a short plan, nothing sent to the server.
 const DEMO = location.pathname.startsWith('/demo');
 const FULL = DEMO && new URLSearchParams(location.search).has('full');
-if (DEMO) useStorePrefix(FULL ? 'pk.demo.full.' : 'pk.demo.');
+if (DEMO) useMemoryOnly();
 const plan: Plan = DEMO && !FULL ? tasterPlan() : findPlan(DEFAULT_PLAN_ID)!;
 const tl: Phase[] = buildTimeline(plan);
 const root = document.getElementById('app')!;
@@ -221,9 +223,23 @@ function phaseScreen(s: State, now: number): string {
   </section>`;
 }
 
+const LONG_PAUSE_MS = 3 * 60 * 60_000;
+/** "25 min", "1 h", "1 h 20 min", "2 days": how long ago the workout was paused. */
+function agoLabel(ms: number): string {
+  const min = Math.floor(ms / 60_000);
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60), m = min % 60;
+  if (h < 24) return m && h < 3 ? `${h} h ${m} min` : `${h} h`;
+  const d = Math.floor(h / 24);
+  return d === 1 ? '1 day' : `${d} days`;
+}
+
 function pausedScreen(s: State, now: number): string {
   const v = view(s, tl, now);
   const p = v.phase;
+  const away = s.pausedAt === null ? 0 : now - s.pausedAt;
+  const meta = away >= 5 * 60_000 ? `Paused ${agoLabel(away)} ago, not counted` : 'Pause time is not counted';
+  const longAway = away >= LONG_PAUSE_MS;
   const later = plan.sections.map((sec, i) => ({ sec, i })).filter(x => x.i > p.sectionIdx);
   return `<section class="card pause" data-testid="screen-paused">
     ${overall(v.plannedPositionMs, v.plannedTotalMs)}
@@ -232,9 +248,10 @@ function pausedScreen(s: State, now: number): string {
     <div class="timer" data-testid="timer">${digits(v.remainingMs)}</div>
     <div class="pill"><i style="width:${(v.phaseProgress * 100).toFixed(1)}%"></i></div>
     <div class="foot">
-      <div class="meta">Pause time is not counted</div>
+      <div class="meta" data-testid="paused-meta">${meta}</div>
       <div style="position:relative"><div class="figure">${figure('pause')}</div>${hero('Resume', 'resume')}</div>
-      <div class="options"><div class="label">Too tired? Skip ahead.</div>
+      <div class="options"><div class="label">${longAway ? 'Been a while? Start over, or skip ahead.' : 'Too tired? Skip ahead.'}</div>
+        ${longAway ? '<button class="option" data-action="start-over">Start over</button>' : ''}
         ${p.isRound ? '<button class="option" data-action="restart">Restart this round</button>' : ''}
         <button class="option" data-action="skip">${p.kind === 'rest' ? 'Skip this rest' : 'Skip this round'}</button>
         ${later.map(x => `<button class="option" data-action="skip-to" data-section="${x.i}">Skip to ${esc(x.sec.name)}</button>`).join('')}
@@ -285,7 +302,8 @@ function screenKey(now: number): string {
   if (!state || state.saved) return `ready|${JSON.stringify(summary)}|${notice}|${state ? 1 : 0}`;
   const v = view(state, tl, now);
   const rounds = Object.values(state.rounds).map(r => `${r.round}${r.result[0]}${r.ended_at ? 1 : 0}`).join('');
-  return [state.status, state.phaseIdx, v.resting, rounds, state.feel, selected, awake, state.events.length === 0].join('|');
+  const pausedMin = state.status === 'paused' && state.pausedAt !== null ? Math.floor((now - state.pausedAt) / 60_000) : 0;
+  return [state.status, pausedMin, state.phaseIdx, v.resting, rounds, state.feel, selected, awake, state.events.length === 0].join('|');
 }
 
 function render() {
@@ -338,7 +356,7 @@ let lastSeenWrite = 0;
 function loop() {
   if (!state || state.saved) return;
   const now = Date.now();
-  if (now - lastSeenWrite > 2000) { lastSeenWrite = now; try { localStorage.setItem(seenKey(), String(now)); } catch { /* ignore */ } }
+  if (now - lastSeenWrite > 2000) { lastSeenWrite = now; markSeen(now); }
   const next = tick(state, tl, now);
   if (next !== state) set(next);
   else render();
@@ -377,6 +395,7 @@ root.addEventListener('click', ev => {
       break;
     }
     case 'cancel': set(null); break;
+    case 'start-over': selected = null; set(null); break;
     case 'round-done': set(roundDone(state!, tl, now)); break;
     case 'skip': set(skip(state!, tl, now)); break;
     case 'back': set(back(state!, tl, now)); break;
@@ -418,7 +437,7 @@ onWakeChange(ok => { awake = ok; render(); });
 
 // A workout left running when the app was closed resumes paused, never silently skipped ahead.
 if (state && state.status === 'running') {
-  const seen = Number(localStorage.getItem(seenKey())) || state.updatedAt;
+  const seen = lastSeen() || state.updatedAt;
   state = pause(state, tl, Math.min(Date.now(), Math.max(seen, state.updatedAt) + 1000), 'left_app');
   saveActive(state);
 }

@@ -29,9 +29,9 @@ test('the public demo runs the taster, sends nothing, and ends at the interest f
   await expect(page.getByText('That was the demo')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save workout' })).toHaveCount(0);
 
-  // real workouts are untouched: the demo keeps its own storage
-  const keys = await page.evaluate(() => Object.keys(localStorage));
-  expect(keys.every(k => k.startsWith('pk.demo.'))).toBe(true);
+  // the demo writes nothing to the browser
+  const stored = await page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length);
+  expect(stored).toBe(0);
 
   await page.getByRole('button', { name: "I'd use this" }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -48,4 +48,22 @@ test('the demo offers the full workout, and Exit goes home', async ({ page }) =>
   await page.getByRole('link', { name: 'Exit' }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('heading', { name: 'A coach in your pocket.' })).toBeVisible();
+});
+
+test('a new tab starts the demo fresh', async ({ context }) => {
+  const first = await context.newPage();
+  await first.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  await first.goto('/demo/');
+  await first.getByRole('button', { name: 'Start the demo' }).click();
+  await first.getByRole('button', { name: 'Cancel' }).waitFor();
+  const second = await context.newPage();
+  await second.goto('/demo/');
+  await expect(second.getByTestId('screen-ready')).toBeVisible();
+});
+
+test('the demo loads nothing from other sites', async ({ page }) => {
+  const outside: string[] = [];
+  page.on('request', r => { if (!r.url().startsWith('http://127.0.0.1')) outside.push(r.url()); });
+  for (const path of ['/', '/demo/']) { await page.goto(path); await page.waitForLoadState('networkidle'); }
+  expect(outside).toEqual([]);
 });
