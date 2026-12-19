@@ -51,7 +51,7 @@ function word(p: Phase, resting: boolean): string {
 }
 
 function rightLabel(p: Phase): string {
-  if (p.kind === 'warmup' || p.kind === 'cooldown') return `${Math.round(p.durationMs / 60000)} min`;
+  if (p.kind === 'warmup' || p.kind === 'cooldown') return p.durationMs % 60000 === 0 ? `${p.durationMs / 60000} min` : fmtClock(p.durationMs);
   return `${p.kind === 'rest' ? p.round : p.round} of ${p.rounds}`;
 }
 
@@ -112,10 +112,18 @@ function content(p: Phase, resting: boolean): string {
 }
 
 const hero = (label: string, action: string) => `<button class="hero" data-action="${action}">${label}</button>`;
+const ICON = {
+  back: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  skip: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pause: '<svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="3" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="13" y="3" width="5" height="16" rx="1.5" fill="currentColor"/></svg>',
+};
+// Under the big button: three equal buttons, Pause in the middle and filled lightly so it stands out.
 const controls = () => `<div class="controls">
-  <button class="text-btn" data-action="back" aria-label="Back to previous round">Back</button>
-  <button class="outline-btn" data-action="pause">Pause</button>
-  <button class="text-btn" data-action="skip" aria-label="Skip this round">Skip</button></div>`;
+  <button class="ctl" data-action="back" aria-label="Back to previous round">${ICON.back}Back</button>
+  <button class="ctl ctl-pause" data-action="pause">${ICON.pause}Pause</button>
+  <button class="ctl" data-action="skip" aria-label="Skip this round">Skip${ICON.skip}</button></div>`;
+// Warm-up and cool-down: Pause is the big button, and the one shortcut sits under it.
+const shortcut = (label: string) => `<div class="controls one"><button class="ctl" data-action="skip">${label}${ICON.skip}</button></div>`;
 
 // ---------------------------------------------------------------- screens
 
@@ -164,8 +172,8 @@ function readyScreen(): string {
 
   return `<section class="card ready" data-testid="screen-ready">
     <div class="ready-head"><span class="date">${dateLabel} <span>${monthDay}</span></span><span class="muted">${total} min</span></div>
-    <div class="panel">${rows}</div>
-    ${history}
+    <div class="panel plan-panel">${rows}</div>
+    <div class="ready-side">${history}</div>
     ${notice ? `<p class="notice" role="status">${esc(notice)}</p>` : ''}
     <div class="foot">
       ${hero(DEMO ? 'Start the demo' : 'Start workout', 'start')}
@@ -193,8 +201,8 @@ function phaseScreen(s: State, now: number): string {
   const p = v.phase;
   const resting = v.resting;
   let action = '';
-  if (p.kind === 'warmup') action = hero('Pause', 'pause') + `<div class="controls"><button class="text-btn" data-action="skip">Skip warm-up</button></div>`;
-  else if (p.kind === 'cooldown') action = hero('Pause', 'pause') + `<div class="controls"><button class="text-btn" data-action="skip">Finish now</button></div>`;
+  if (p.kind === 'warmup') action = hero('Pause', 'pause') + shortcut('Skip warm-up');
+  else if (p.kind === 'cooldown') action = hero('Pause', 'pause') + shortcut('Finish now');
   else if (p.kind === 'rest') action = hero('I am ready', 'round-done') + controls();
   else if (resting) action = hero('Start next round now', 'skip') + controls();
   else action = hero('Round done', 'round-done') + controls();
@@ -205,7 +213,7 @@ function phaseScreen(s: State, now: number): string {
     <div class="timer" data-dyn="timer" data-testid="timer" role="timer" aria-label="Time left">${digits(v.remainingMs)}</div>
     <div class="pill"><i data-dyn="pill" style="width:${(v.phaseProgress * 100).toFixed(1)}%"></i></div>
     ${content(p, resting)}
-    ${awake === false ? '<p class="notice">Screen may sleep on this phone. Keep it awake in your settings.</p>' : ''}
+    ${awake === false && !DEMO ? '<p class="notice">Screen may sleep on this phone. Keep it awake in your settings.</p>' : ''}
     <div class="foot">
       <div class="meta">${v.next}</div>
       <div style="position:relative">${`<div class="figure">${figure(poseFor(p, resting))}</div>`}${action}</div>
@@ -264,9 +272,9 @@ function doneScreen(s: State): string {
     ${overall(1, 1, s.sessionStatus === 'completed' ? 'All done' : 'Ended early')}
     <div class="head"><span class="word">DONE</span><span class="right" style="font-size:18px">${DEMO ? 'That was the demo' : `${time(s.startedAt)} to ${time(end)}`}</span></div>
     <div class="big-minutes"><b data-testid="minutes">${activeMin}</b><span>minutes</span></div>
-    ${sections}
-    <div class="row-label"><b>How did it feel?</b></div>
-    <div class="chips">${feels.map(f => `<button class="chip" aria-pressed="${s.feel === f}" data-action="feel" data-feel="${f}">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}</div>
+    <div class="done-rounds">${sections}</div>
+    <div class="done-feel"><div class="row-label"><b>How did it feel?</b></div>
+    <div class="chips">${feels.map(f => `<button class="chip" aria-pressed="${s.feel === f}" data-action="feel" data-feel="${f}">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}</div></div>
     <div class="foot"><div style="position:relative"><div class="figure">${figure('done')}</div>${DEMO ? hero("I'd use this", 'interest') : hero('Save workout', 'save')}</div></div>
   </section>`;
 }
