@@ -12,11 +12,12 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*", "/interest"]
   },
+  "routes": [{ "pattern": "pocketkru.rr2.dev", "custom_domain": true }],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "pocketkru",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "c19e01d2-304d-49f9-b279-fba93b2b9161",
       "migrations_dir": "migrations"
     }
   ],
