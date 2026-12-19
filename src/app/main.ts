@@ -427,6 +427,10 @@ function render() {
   const now = Date.now();
   const key = screenKey(now);
   if (key !== lastKey) {
+    const reading = !state || state.saved;
+    const wasReading = document.body.classList.contains('scroll');
+    document.body.classList.toggle('scroll', reading);
+    if (lastKey.split('|')[0] !== key.split('|')[0] || reading !== wasReading) window.scrollTo(0, 0);
     lastKey = key;
     if ((!state || state.saved) && page === 'history') root.innerHTML = historyScreen();
     else if ((!state || state.saved) && page === 'detail' && detail) root.innerHTML = detailScreen(detail);
