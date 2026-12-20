@@ -2,7 +2,7 @@
 // consent for analytics and ad storage stays "denied", so GA sends cookieless pings and stores
 // nothing on the device. The app at /app never calls initAnalytics.
 
-export const GA_ID = 'G-1FXFN1QNGG';
+export const GA_ID = 'G-3J2FF3WMB8';
 
 export type TrackEvent =
   | 'demo_click'     // landing: Try the demo

@@ -51,7 +51,7 @@ The start screen's month card opens History. It loads the current month only; an
 
 ## Analytics
 
-Only the landing page and the demo are counted; the app at `/app` never is. They load Google Analytics 4 (`G-1FXFN1QNGG`, `src/landing/track.ts`) with consent for analytics and ad storage set to "denied", so GA sets no cookies and sends cookieless pings; Google signals and ad personalisation are off. Expect thinner, partly modelled numbers, and nothing from visitors whose ad blocker blocks Google's script. Events: page views, `demo_click`, `form_open`, `form_sent` (with `pay_model`, `would_use`), `demo_start`, `demo_finish`, `demo_interest` (with `plan`).
+Only the landing page and the demo are counted; the app at `/app` never is. They load Google Analytics 4 (`G-3J2FF3WMB8`, `src/landing/track.ts`) with consent for analytics and ad storage set to "denied", so GA sets no cookies and sends cookieless pings; Google signals and ad personalisation are off. Expect thinner, partly modelled numbers, and nothing from visitors whose ad blocker blocks Google's script. Events: page views, `demo_click`, `form_open`, `form_sent` (with `pay_model`, `would_use`), `demo_start`, `demo_finish`, `demo_interest` (with `plan`).
 
 ## App behaviour
 

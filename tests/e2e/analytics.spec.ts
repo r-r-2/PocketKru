@@ -9,7 +9,7 @@ test('landing and demo use Google Analytics without cookies, and count a few ste
   await page.goto('/');
   let l = await layer(page);
   expect(l[0]).toEqual(['consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' }]);
-  expect(l.some(a => a[0] === 'config' && a[1] === 'G-1FXFN1QNGG')).toBe(true);
+  expect(l.some(a => a[0] === 'config' && a[1] === 'G-3J2FF3WMB8')).toBe(true);
   await page.getByRole('button', { name: "I'd use this" }).click();
   l = await layer(page);
   expect(l.some(a => a[0] === 'event' && a[1] === 'form_open')).toBe(true);
