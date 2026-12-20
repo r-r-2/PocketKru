@@ -46,7 +46,7 @@ to `main` (results in the Security tab). Fix findings rather than silencing them
 | `migrations/NNNN_*.sql` | D1 schema, applied in order by Wrangler. |
 | `tests/unit`, `tests/schema`, `tests/e2e` | Tests by level. |
 | `scripts/one-time/` | Manual setup scripts. Never called from CI. |
-| `.github/workflows/` | `ci.yml` (checks, e2e, preview), `deploy.yml` (migrate, then deploy). |
+| `.github/workflows/` | `ci.yml` (checks, e2e), `deploy.yml` (migrate, then deploy). |
 
 ## Rules
 

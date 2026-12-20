@@ -134,7 +134,7 @@ Views do all the derived work: `v_sessions` (local time, planned/active/paused s
 
 - `ci.yml` on pushes to `main` (and PRs): secret scan (gitleaks), `npm audit`, typecheck, unit, schema, build, e2e.
 - `codeql.yml` on pushes to `main` and weekly: CodeQL security scan of the TypeScript and the workflows.
-  PRs from this repo also get a preview version (`wrangler versions upload`) with the link commented.
 - `deploy.yml` after CI succeeds on `main`: `wrangler d1 migrations apply --remote`, then `wrangler deploy`.
+- The Worker is reachable only on its custom domain: `workers_dev` and `preview_urls` are off in `wrangler.jsonc`, because both would reach the live database without Cloudflare Access.
 - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (set by `scripts/one-time/01-github-secrets.sh`).
 - One-time setup is manual and scripted in `scripts/one-time/` (see its README).
